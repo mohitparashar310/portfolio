@@ -1,0 +1,410 @@
+/* The idea: the page reads like a checked document. Facts are marked with a highlighter, and green
+   margin notes say where each one was verified, the way my projects treat an LLM's output. */
+:root {
+  --paper: #f2f4f1;
+  --ink: #18212b;
+  --muted: #56636e;
+  --pen: #17694f;
+  --highlight: #fce57a;
+  --rule: #d3dad6;
+  --display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --measure: 40rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--body);
+}
+
+a {
+  color: var(--ink);
+  text-decoration-color: var(--pen);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--pen);
+}
+a:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+mark {
+  background: linear-gradient(transparent 12%, var(--highlight) 12%, var(--highlight) 88%, transparent 88%);
+  color: inherit;
+  padding: 0 0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0;
+}
+
+.sheet {
+  width: min(100% - 2.5rem, 68rem);
+  margin-inline: auto;
+}
+
+/* Hero */
+.hero {
+  padding-block: clamp(3.5rem, 9vw, 7rem) clamp(3rem, 7vw, 5rem);
+}
+.hero h1 {
+  font-size: clamp(3.2rem, 11vw, 8.5rem);
+  letter-spacing: -0.035em;
+  font-variation-settings: "wdth" 85;
+  max-width: 11ch;
+}
+.role {
+  margin: 0.9rem 0 0;
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  color: var(--pen);
+  font-weight: 600;
+}
+.intro {
+  max-width: var(--measure);
+  margin: 1.4rem 0 0;
+  font-size: 1.15rem;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  margin-top: 1.6rem;
+  font-weight: 600;
+}
+
+/* The checked answers */
+.proof {
+  margin-top: clamp(3rem, 7vw, 5rem);
+  border-top: 2px solid var(--ink);
+}
+.checked {
+  margin: 0;
+  padding-block: 1.6rem;
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem 3rem;
+}
+.asked {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.from {
+  font-weight: 600;
+  color: var(--ink);
+  margin-right: 0.35rem;
+}
+.checked blockquote {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  font-weight: 500;
+  line-height: 1.3;
+  max-width: 34ch;
+}
+.note {
+  margin: 0;
+  color: var(--pen);
+  font-style: italic;
+  font-size: 0.98rem;
+  max-width: 30ch;
+  padding-left: 1.4rem;
+  position: relative;
+}
+.note::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.85rem;
+  height: 0.45rem;
+  border-left: 2px solid var(--pen);
+  border-bottom: 2px solid var(--pen);
+  transform: rotate(-45deg);
+  transform-origin: left bottom;
+}
+
+@media (min-width: 52rem) {
+  .checked {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    align-items: end;
+  }
+  .asked {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The one orchestrated moment: the highlighter runs over each checked fact, then its note is written. */
+.checked mark {
+  background-size: 0% 100%;
+  background-repeat: no-repeat;
+  animation: highlight 0.7s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+  animation-delay: calc(0.5s + var(--i) * 0.9s);
+}
+.checked .note {
+  opacity: 0;
+  animation: write 0.5s ease-out forwards;
+  animation-delay: calc(1.15s + var(--i) * 0.9s);
+}
+@keyframes highlight {
+  to {
+    background-size: 100% 100%;
+  }
+}
+@keyframes write {
+  from {
+    opacity: 0;
+    transform: translateX(-0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Projects */
+.projects > h2,
+.experience h2,
+.skills h2,
+.contact h2 {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  letter-spacing: -0.02em;
+}
+.projects {
+  padding-block: clamp(3rem, 7vw, 5rem) 1rem;
+  border-top: 2px solid var(--ink);
+}
+.project {
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+  border-bottom: 1px solid var(--rule);
+}
+.project-text {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.project h3 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  letter-spacing: -0.03em;
+}
+.summary {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  margin: 0.5rem 0 1rem;
+  color: var(--pen);
+}
+.results {
+  margin: 1.6rem 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.results div {
+  display: grid;
+  gap: 0.1rem;
+}
+.results dt {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  white-space: nowrap;
+}
+.results dd {
+  margin: 0;
+  color: var(--muted);
+}
+.stack {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.6rem;
+  align-items: center;
+  margin: 1.4rem 0 0;
+  font-weight: 600;
+}
+.primary {
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+  padding: 0.7rem 1.15rem;
+  border-radius: 4px;
+}
+.primary:hover {
+  background: var(--pen);
+  color: var(--paper);
+}
+.screen {
+  width: min(100% - 2.5rem, 68rem);
+  margin: 2.2rem auto 0;
+}
+.demo {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #dfe5e2;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+}
+.screen figcaption {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-top: 0.6rem;
+}
+
+@media (min-width: 60rem) {
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    gap: 3.5rem;
+    width: min(100% - 2.5rem, 76rem);
+    margin-inline: auto;
+    align-items: start;
+  }
+  .project-text,
+  .screen {
+    width: auto;
+    margin: 0;
+  }
+  .screen {
+    position: sticky;
+    top: 2rem;
+  }
+}
+
+/* Experience: a real sequence, so it is a timeline */
+.experience {
+  padding-block: clamp(3rem, 7vw, 5rem);
+  border-top: 2px solid var(--ink);
+}
+.project:last-child {
+  border-bottom: 0;
+}
+.timeline {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  border-left: 2px solid var(--ink);
+  max-width: 48rem;
+}
+.timeline > li {
+  position: relative;
+  padding: 0 0 2.4rem 1.8rem;
+}
+.timeline > li::before {
+  content: "";
+  position: absolute;
+  left: -0.45rem;
+  top: 0.35rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.when {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.timeline h3 {
+  font-size: 1.5rem;
+  margin-top: 0.2rem;
+}
+.org {
+  margin: 0.2rem 0 0.6rem;
+  font-weight: 600;
+  color: var(--pen);
+}
+.timeline ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  max-width: var(--measure);
+}
+.timeline ul li + li {
+  margin-top: 0.45rem;
+}
+
+/* Skills and education */
+.skills {
+  padding-block: clamp(3rem, 7vw, 5rem);
+  border-top: 2px solid var(--ink);
+}
+.skills dl {
+  margin: 1.6rem 0 0;
+  max-width: 52rem;
+}
+.skills dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+.skills dt {
+  font-weight: 600;
+}
+.skills dd {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+}
+@media (min-width: 46rem) {
+  .skills dl div {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .skills dd {
+    margin: 0;
+  }
+}
+.edu-head {
+  margin-top: 3rem;
+}
+.skills > p {
+  max-width: var(--measure);
+}
+
+/* Contact */
+.contact {
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(4rem, 9vw, 6rem);
+  border-top: 2px solid var(--ink);
+}
+.contact p {
+  max-width: var(--measure);
+  font-size: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checked mark {
+    animation: none;
+    background-size: 100% 100%;
+  }
+  .checked .note {
+    animation: none;
+    opacity: 1;
+  }
+}
