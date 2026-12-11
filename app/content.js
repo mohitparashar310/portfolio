@@ -5,9 +5,9 @@ export const person = {
   role: "AI Engineer",
   location: "Pune, India",
   intro:
-    "I build LLM applications where code checks the model's work: agents whose decisions come from code, " +
-    "retrieval that cites the exact page, and evaluation sets that tell me whether a change actually helped. " +
-    "By day I work in Bajaj Finance's AI Unit on AI and analytics for lending and collections.",
+    "Curious builder who spends most of the time turning ideas into AI products: RAG systems that answer from " +
+    "documents, agents that complete tasks, MCP servers that connect real tools. I research deeply, take full " +
+    "ownership and build AI people can trust.",
   email: "mohitdparashar310@gmail.com",
   github: "https://github.com/mohitparashar310",
   linkedin: "https://www.linkedin.com/in/mohit-parashar-781121262",
@@ -98,11 +98,12 @@ export const experience = [
   {
     when: "Nov 2025 – present",
     title: "Manager, Tech Transformation (AI Unit)",
-    org: "Bajaj Finance, Pune",
+    org: "Bajaj Finance Limited, Pune",
     points: [
-      "Built the Milestone Resolution Forecast Engine in Python and PySpark, forecasting daily resolution needs and collection achievement from six months of payment data.",
-      "Added collection-propensity scores from working and non-working day patterns, improving forecast accuracy by 60%.",
-      "Drove AI-led automation in collections operations, cutting manual effort by 90% and turnaround time by 95%.",
+      "Designed and built an end-to-end forecasting engine in Python and PySpark on Databricks that predicts daily resolution needs and collection achievement from 6 months of payment data, to plan collections.",
+      "Engineered collection-propensity features weighted by working and non-working day patterns, improving forecast accuracy by 60%.",
+      "Drove AI-led automation of a manual collections workflow, cutting manual effort by 90% and turnaround time by 95%.",
+      "Partnered with business stakeholders to translate collections requirements into process flows, prototypes and user stories for the Debt Management System.",
     ],
   },
   {
@@ -110,18 +111,19 @@ export const experience = [
     title: "AI Engineer Intern",
     org: "Rajasthan Police, State Crime Records Bureau, Jaipur",
     points: [
-      "Built an agentic RAG assistant for searching FIRs written in Hindi: hybrid retrieval (BM25 + multilingual E5) fused in Qdrant, full records from MySQL, and an LLM router that tells a new search from a follow-up.",
-      "Served it through FastAPI with a Streamlit chat; chose Qwen over Llama 3.1 after comparing their answers side by side.",
+      "Designed and built an agentic RAG assistant for searching Hindi FIRs (police case records), combining hybrid retrieval (BM25 plus multilingual E5 embeddings) with Reciprocal Rank Fusion in Qdrant, MySQL record lookup and per-FIR source citations.",
+      "Implemented an LLM-based query router that answers follow-ups from already-retrieved FIRs, keeping answers grounded and skipping a retrieval call.",
+      "Served it via a FastAPI backend and Streamlit chat UI with conversation memory; selected Qwen over Llama 3.1 after side-by-side evaluation, behind an OpenAI-compatible API.",
       "Built an offline, real-time Hindi speech-to-text pipeline with Vosk.",
     ],
   },
 ];
 
 export const skills = [
-  ["LLMs and agents", "Gemini, Groq and OpenAI-compatible APIs, tool calling, LangGraph, MCP, structured output, prompt engineering, LLM evaluation"],
-  ["Retrieval", "Embeddings (bge, E5), Qdrant, ChromaDB, BM25 hybrid search, reranking, query rewriting, citations"],
-  ["Engineering", "Python, FastAPI, Pydantic, pytest, Docker, SQL, Git, Streamlit"],
-  ["Data", "pandas, NumPy, PySpark, Databricks, forecasting"],
+  ["Backend", "Python, FastAPI, REST APIs, Pydantic, SQL (MySQL), pytest, Docker, Docker Compose, Git"],
+  ["LLM systems", "LangGraph, LangChain, MCP, tool calling, LLM evaluation, prompt-injection defences, Gemini, Groq"],
+  ["Retrieval", "Qdrant, ChromaDB, hybrid search (BM25 + dense), RRF, cross-encoder reranking, bge/E5 embeddings"],
+  ["Data", "PySpark, Databricks, pandas, NumPy, time-series forecasting"],
 ];
 
 export const education = {
