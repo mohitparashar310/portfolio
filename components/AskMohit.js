@@ -40,6 +40,42 @@ function withCitations(text, onJump, repoRefs = {}) {
   });
 }
 
+// **bold** and `code` inside one line of an answer; citation tags are handled inside each piece.
+function inline(text, onJump, refs, key) {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
+    const k = `${key}-${i}`;
+    if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={k} className="font-semibold">{withCitations(part.slice(2, -2), onJump, refs)}</strong>;
+    if (/^`[^`]+`$/.test(part)) return <code key={k} className="rounded bg-raised px-1 font-mono text-[12.5px]">{part.slice(1, -1)}</code>;
+    return <span key={k}>{withCitations(part, onJump, refs)}</span>;
+  });
+}
+
+// Small, safe formatting for answers: paragraphs, "- " bullets, numbered lines, **bold**, `code`.
+// Some models write citations as 【R1】 or 【R1†L5】, so those become [R1] first.
+function Answer({ text, onJump, refs }) {
+  const clean = text.replace(/【\s*([SR]\d+)[^】]*】/g, "[$1]");
+  const blocks = [];
+  for (const line of clean.split("\n")) {
+    const bullet = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+    if (bullet) {
+      const last = blocks.at(-1);
+      if (last?.type === "list") last.items.push(bullet[1]);
+      else blocks.push({ type: "list", items: [bullet[1]] });
+    } else if (line.trim()) {
+      blocks.push({ type: "p", text: line.trim() });
+    }
+  }
+  return blocks.map((b, i) =>
+    b.type === "list" ? (
+      <ul key={i} className="my-2 list-disc space-y-1 pl-5 marker:text-accent">
+        {b.items.map((it, j) => <li key={j}>{inline(it, onJump, refs, `${i}-${j}`)}</li>)}
+      </ul>
+    ) : (
+      <p key={i} className="my-2 first:mt-0 last:mb-0">{inline(b.text, onJump, refs, i)}</p>
+    )
+  );
+}
+
 export default function AskMohit() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -154,8 +190,8 @@ export default function AskMohit() {
                     {m.content}
                   </p>
                 ) : (
-                  <div key={i} className={`whitespace-pre-wrap text-[14.5px] leading-relaxed ${m.error ? "text-muted italic" : "text-ink"}`}>
-                    {m.content ? withCitations(m.content, jump, m.refs) : <span className="inline-block size-3 animate-spin rounded-full border-2 border-mark border-t-transparent" aria-label="Thinking" />}
+                  <div key={i} className={`text-[14.5px] leading-relaxed ${m.error ? "text-muted italic" : "text-ink"}`}>
+                    {m.content ? <Answer text={m.content} onJump={jump} refs={m.refs} /> : <span className="inline-block size-3 animate-spin rounded-full border-2 border-mark border-t-transparent" aria-label="Thinking" />}
                   </div>
                 )
               )}

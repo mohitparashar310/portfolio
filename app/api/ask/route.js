@@ -6,7 +6,14 @@ import { search } from "../../../lib/retrieve";
 export const runtime = "nodejs";
 
 const BASE = process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1";
-const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+// Groq's free tier limits tokens per minute for each model separately, so when the main model is busy
+// (HTTP 429) or unavailable, the question goes to the next model in this list.
+const MODELS = [
+  process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+  ...(process.env.GROQ_FALLBACK_MODELS || "openai/gpt-oss-20b,llama-3.3-70b-versatile").split(","),
+]
+  .map((m) => m.trim())
+  .filter((m, i, all) => m && all.indexOf(m) === i);
 const MAX_TURNS = 6; // the last 6 messages are enough context for follow-ups
 const MAX_CHARS = 500; // per message
 const LIMIT = 20; // requests per visitor per 10 minutes (per server instance)
@@ -46,23 +53,31 @@ export async function POST(req) {
   const excerpts = search(asked).map((c, i) => ({ ...c, id: `R${i + 1}` }));
   const cited = excerpts.map((e) => ({ id: e.id, label: `${e.repo} · ${e.path} · ${e.title}`, url: e.url }));
 
+  const system = systemPrompt(excerpts);
   let upstream;
-  try {
-    upstream = await fetch(`${BASE}/chat/completions`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [{ role: "system", content: systemPrompt(excerpts) }, ...messages],
-        temperature: 0.2,
-        max_tokens: 600,
-        stream: true,
-        ...(MODEL.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
-      }),
-    });
-  } catch {
-    return plain("The assistant couldn't be reached. Please try again in a moment.", 502);
+  for (const model of MODELS) {
+    try {
+      upstream = await fetch(`${BASE}/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "system", content: system }, ...messages],
+          temperature: 0.2,
+          max_tokens: 600,
+          stream: true,
+          ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
+        }),
+      });
+    } catch {
+      upstream = null;
+      continue;
+    }
+    if (upstream.ok && upstream.body) break;
+    // 429 busy, 404/400 model retired or unknown, 5xx Groq trouble: try the next model. 401 = bad key: stop.
+    if (upstream.status === 401) break;
   }
+  if (!upstream) return plain("The assistant couldn't be reached. Please try again in a moment.", 502);
   if (!upstream.ok || !upstream.body) {
     const busy = upstream.status === 429;
     return plain(busy ? "The assistant is busy right now. Please try again in a minute." : "The assistant hit an error. Please try again.", busy ? 429 : 502);
