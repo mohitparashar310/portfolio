@@ -13,25 +13,48 @@ export const person = {
   linkedin: "https://www.linkedin.com/in/mohit-parashar-781121262",
 };
 
-// The hero: two real outputs, each with a note saying where the checked fact comes from.
-export const proof = [
+// The hero: a real question flowing through each system, step by step. Every trace line is what the
+// pipeline actually does; the answers are real outputs from the live demos.
+export const pipelines = [
   {
-    from: "PolicyLens",
+    project: "PolicyLens",
     question: "Is knee replacement surgery covered?",
-    before: "Yes. Joint replacement surgery is covered after a ",
+    steps: [
+      ["Rewrite", "\u201cknee replacement\u201d \u2192 \u201cjoint replacement surgery\u201d, the policy\u2019s own words"],
+      ["Hybrid search", "BM25 + bge vectors, filtered to Optima Restore"],
+      ["Rerank", "cross-encoder keeps the 5 most relevant clauses"],
+      ["Check", "every number and citation verified against the cited page"],
+    ],
+    before: "Covered after a ",
     fact: "24-month waiting period",
-    after: ". The wait does not apply if the surgery follows an accident.",
-    note: "Found on pages 19–20 of the HDFC ERGO Optima Restore policy wording.",
+    after: " for joint replacement surgery.",
+    source: "Optima Restore policy wording, pp. 19\u201320",
   },
   {
-    from: "LoanDesk",
-    question: "Is LD-09 eligible for ₹5 lakh over 36 months at 14%?",
-    before: "Not eligible: the debt-to-income ratio is ",
+    project: "LoanDesk",
+    question: "Is LD-09 eligible for \u20b95 lakh over 36 months at 14%?",
+    steps: [
+      ["Extract", "salary slip + bank statement \u2192 strict schema, numbers grounded in the PDF"],
+      ["Verify income", "slip matches the salary credits in the bank statement"],
+      ["Policy (code)", "CIBIL 748 \u2713 \u00b7 DTI = (26,000 + 17,089) \u00f7 80,000"],
+      ["Memo", "LLM explains; code checks every number in it"],
+    ],
+    before: "Not eligible: debt-to-income is ",
     fact: "53.9%",
     after: ", above the 50% limit.",
-    note: "Calculated in code from the verified income. The model only writes the explanation.",
+    source: "Rule P3, computed in code",
   },
 ];
+
+export const stats = [
+  { value: "9/9", label: "correct loan verdicts on a held-out test, including a prompt-injected document" },
+  { value: "71 \u2192 93%", label: "retrieval hit@5 on PolicyLens after hybrid search, reranking and rewriting" },
+  { value: "0.44 \u2192 0.89", label: "follow-up retrieval, with no extra LLM call" },
+  { value: "28 \u2192 7 s", label: "retrieval time after profiling" },
+];
+
+export const availability =
+  "Looking for AI Engineer, GenAI Engineer and AI/ML Engineer roles. Based in Pune and open to relocating.";
 
 export const projects = [
   {
